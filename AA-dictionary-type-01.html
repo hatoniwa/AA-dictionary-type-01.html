@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>歴史アナリティクス・伏見宮家ルーツ編</title>
+
+<style>
+:root{
+  --red:#ff4400;
+  --dark-danger:#2a0b00;
+  --bg-danger:#080200;
+  --border-danger:#6a1b00;
+  --gold:#ffe600;
+
+  --safe:#00ffaa;
+  --dark-safe:#002211;
+  --bg-safe:#000803;
+  --border-safe:#008844;
+
+  --text-main:#ffebbd;
+  --base-size:20px;
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+  background:var(--bg-danger);
+  font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+  display:flex; align-items:center; justify-content:center; color:#fff;
+}
+body.safe-mode{background:var(--bg-safe);}
+
+.container{
+  width:100vw; height:100svh; max-width:440px; max-height:920px;
+  background:radial-gradient(circle at top,var(--dark-danger) 0%,var(--bg-danger) 100%);
+  border:1px solid var(--border-danger); padding:16px; padding-top:82px;
+  display:flex; flex-direction:column; position:relative;
+}
+.container.safe{
+  background:radial-gradient(circle at top,var(--dark-safe) 0%,var(--bg-safe) 100%);
+  border-color:var(--border-safe);
+}
+
+/* 演出レイヤー */
+.dramatic-overlay{
+  position:absolute; inset:0; background:rgba(4,1,0,.98); z-index:1000;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .3s ease;
+}
+.dramatic-overlay.active{opacity:1; pointer-events:auto;}
+
+.dramatic-image-box{
+  width:300px; height:400px; display:flex; align-items:center; justify-content:center;
+  position:relative; animation:pulseNeonGiant 5s cubic-bezier(.25,1,.5,1) forwards;
+}
+.dramatic-backup-emoji{
+  font-size:140px; position:absolute; z-index:1; text-shadow:0 0 20px var(--gold);
+  animation:emojiFadeOut 5s ease forwards;
+}
+.dramatic-image-box img{
+  width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; z-index:2;
+  border-radius:12px; box-shadow:0 0 35px rgba(255,230,0,.6);
+  animation:characterFadeIn 5s ease forwards; display:block;
+}
+.dramatic-text{
+  margin-top:30px; font-size:16px; color:var(--gold); letter-spacing:3px; font-weight:bold;
+  animation:textBlink .6s infinite alternate;
+}
+
+@keyframes pulseNeonGiant{
+  0%{transform:scale(.6);filter:drop-shadow(0 0 5px var(--gold));opacity:0;}
+  12%{opacity:1;}
+  100%{transform:scale(1.08);filter:drop-shadow(0 0 40px var(--gold));}
+}
+@keyframes emojiFadeOut{
+  0%{opacity:1;transform:scale(1);filter:blur(0);}
+  25%{opacity:1;transform:scale(1.05);filter:blur(1px);}
+  100%{opacity:.1;transform:scale(.85);filter:blur(8px);}
+}
+@keyframes characterFadeIn{
+  0%{opacity:0;filter:blur(25px) brightness(.3);}
+  25%{opacity:0;filter:blur(25px) brightness(.3);}
+  40%{opacity:.8;filter:blur(8px) brightness(.8);}
+  50%{opacity:1;filter:blur(0) brightness(1);}
+  100%{opacity:1;filter:blur(0) brightness(1);}
+}
+@keyframes textBlink{ from{opacity:.3;} to{opacity:1;} }
+
+/* コントロール */
+.top-controls{
+  position:absolute; top:10px; left:16px; right:16px;
+  display:flex; flex-direction:column; gap:6px; z-index:100;
+}
+.controls-row1{ display:flex; gap:6px; }
+.size-slider-box, #mute-btn{
+  background:rgba(0,0,0,.95); border:1px solid #444; border-radius:6px; font-size:11px; font-weight:bold;
+}
+.size-slider-box{ flex:1; display:flex; align-items:center; gap:8px; padding:4px 9px; }
+.size-slider-box label{ color:#aaa; white-space:nowrap; }
+.size-slider-box input[type="range"]{ width:105px; accent-color:var(--gold); }
+.size-num{ color:var(--gold); font-family:monospace; min-width:34px; text-align:right; }
+#mute-btn{ color:#fff; padding:4px 8px; cursor:pointer; white-space:nowrap; }
+
+h1{ font-size:20px; color:var(--gold); margin:2px 0 2px; text-align:center; line-height:1.25; }
+.progress{ color:#aaa; font-size:13px; margin-bottom:6px; text-align:center; }
+
+.card{
+  background:rgba(15,3,0,.92); border-left:5px solid var(--red); border-radius:9px;
+  padding:18px 16px; text-align:left; flex:1; overflow-y:auto; margin-bottom:10px;
+}
+.card.safe{ border-left-color:var(--safe); background:rgba(0,12,5,.92); }
+.label{ color:var(--gold); font-size:12px; font-weight:bold; margin-bottom:7px; letter-spacing:1px; }
+.title{ font-size:18px; font-weight:bold; margin-bottom:12px; line-height:1.35; color:var(--gold); }
+.text{ font-size:var(--base-size); line-height:1.65; color:var(--text-main); font-weight:600; }
+.safeBox{ color:var(--text-main); font-size:var(--base-size); line-height:1.62; }
+.highlight-gold{ color:var(--gold); font-weight:bold; }
+
+/* ボトム */
+.bottom-area{ margin-top:auto; width:100%; display:flex; flex-direction:column; }
+.janken-area{ margin-bottom:8px; background:rgba(32,10,0,.6); border:1px solid #4d1400; border-radius:10px; padding:10px; }
+.janken-area.safe{ border-color:#004d26; background:rgba(0,32,15,.6); }
+.screen-msg{
+  background:rgba(0,0,0,.6); border:1px solid var(--red); border-radius:6px;
+  padding:8px; color:var(--text-main); font-size:13px; text-align:center; line-height:1.4;
+}
+.screen-msg.safe{ border-color:var(--safe); color:#fff; }
+.janken-buttons{ display:flex; justify-content:center; gap:12px; margin-top:8px; }
+
+.janken-btn{
+  width:95px; height:80px; border-radius:10px; border:2px solid #555;
+  background:linear-gradient(rgba(45,15,0,.95),rgba(15,3,0,.98));
+  cursor:pointer; display:flex; align-items:center; justify-content:center; transition:.2s;
+}
+.janken-btn:active{ transform:scale(.93); }
+.janken-btn.selected{ border-color:var(--gold); box-shadow:0 0 15px var(--gold); background:rgba(60,30,0,.9); }
+.btn-emoji-text{ font-size:38px; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+
+.note{ background:rgba(0,0,0,.6); border-radius:6px; padding:8px 12px; margin-bottom:8px; font-size:12px; color:#bbb; line-height:1.45; }
+.nav-actions{ width:100%; display:flex; flex-direction:column; gap:8px; }
+.next-btn{
+  display:block; width:100%; padding:14px; border:none; border-radius:8px;
+  background:linear-gradient(#ff4400,#aa2200); color:#fff; font-size:15px; font-weight:bold; cursor:pointer;
+}
+.back-btn{
+  display:block; width:100%; padding:12px; border:2px solid var(--safe); border-radius:8px;
+  background:rgba(0,32,15,.9); color:var(--safe); font-size:13px; font-weight:bold; cursor:pointer; text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div id="container" class="container">
+
+  <div id="dramaticOverlay" class="dramatic-overlay">
+    <div class="dramatic-image-box">
+      <span id="dramaticBackupEmoji" class="dramatic-backup-emoji"></span>
+      <img id="dramaticImg" src="" alt="">
+    </div>
+    <div class="dramatic-text">不比等AI 伏見宮の記憶を解析中...</div>
+  </div>
+
+  <div class="top-controls">
+    <div class="controls-row1">
+      <div class="size-slider-box">
+        <label for="sizeSlider">文字サイズ</label>
+        <input type="range" id="sizeSlider" min="16" max="24" value="20" oninput="changeFontSize(this.value)">
+        <span id="sizeNum" class="size-num">125%</span>
+      </div>
+      <button id="mute-btn" onclick="toggleMute()">🔊 音あり</button>
+    </div>
+  </div>
+
+  <h1 id="mainTitle">歴史分析シミュレーター</h1>
+  <div id="progress" class="progress">準備中</div>
+
+  <div id="card" class="card">
+    <div id="label" class="label">MISSION START</div>
+    <div id="title" class="title">伏見宮家アナリティクス：皇統の伏流</div>
+    <div id="text" class="text">
+      現代の皇族復帰議論において最重要視される「旧宮家」。そのすべての源流である『伏見宮家』の歴史的意義を解析します。<br><br>
+      中世の動乱から続く独自の血統とプライドを、ジャンケン形式のスタンス検証で紐解きましょう。<br><br>
+      下のボタンを押して、解析セッションを開始してください。
+    </div>
+  </div>
+
+  <div class="bottom-area">
+    <div id="jankenArea" class="janken-area">
+      <div id="screenMsg" class="screen-msg">検証したいスタンスを選択してください。</div>
+
+      <div id="jankenButtons" class="janken-buttons" style="display:none;">
+        <button id="btn-rock" class="janken-btn" onclick="selectHand('rock')">
+          <span class="btn-emoji-text">🪴</span>
+        </button>
+        <button id="btn-scissors" class="janken-btn" onclick="selectHand('scissors')">
+          <span class="btn-emoji-text">🌴</span>
+        </button>
+        <button id="btn-paper" class="janken-btn" onclick="selectHand('paper')">
+          <span class="btn-emoji-text">🌲</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="note" class="note">
+      ※複雑な中世史の構造を、多角的な視点からシミュレートします。
+    </div>
+
+    <div class="nav-actions">
+      <!-- ⭕️ 修正通り、最初はここにあったボタンが、起動後にパッと消えて3択が出現します -->
+      <button id="mainBtn" class="next-btn" onclick="nextPage()">解析セッションを起動する ➔</button>
+      <button id="backBtn" class="back-btn" onclick="backToQuestion()" style="display:none;">↩ 別の選択肢を再検証する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const pages=[
+  {
+    q: "第一章",
+    label: "皇統を繋いだスペアの実績",
+    title: "後光厳流の断絶と、伏見宮家による救済",
+    text: "室町時代、後光厳流の称光天皇に後継ぎがいなくなった際、崇光流の伏見宮家から後花園天皇が即位し、皇統の断絶を救いました。<br><br>この「歴史的なスペアとしての実績」を現代の視点からどう評価しますか？",
+    responses: {
+      rock: `<span class='highlight-gold'>✊【解析：スペアとしての正当性を支持】</span><br>伏見宮家の血統（男系男子）を数百年以上維持してきたこと自体が奇跡であり、かつて後花園天皇を輩出して皇統を繋いだという『歴史的実績』がある以上、現代の危機においても最強の控え（スペア）として活用すべきという立場。`,
+      scissors: `<span class='highlight-gold'>✌️【解析：実績は認めるが現状を静観】</span><br>過去の救済実績は極めて重い。しかし、当時は室町時代という中世の動乱期であり、現代とは天皇や皇族を取り巻く環境も国民の意識も異なるため、当時の成功例をそのまま現代に適用できるかは慎重に見極めるべきという立場。`,
+      paper: `<span class='highlight-gold'>✋【解析：血縁の遠さを問題視】</span><br>後花園天皇の即位は確かに皇統を救った。しかし、裏を返せば、現皇室と伏見宮家の共通の祖先はその室町時代（崇光天皇）まで遡らねばならず、あまりに血筋が離れすぎているため、現代の復帰の根拠とするには限界があるという立場。`
+    },
+    note: "歴史上の救済実績を『頼れる防壁』と見るか、『遠い過去の出来出来事』と見るか。判断が試されます。"
+  },
+  {
+    q: "第二章",
+    label: "独自の血統維持と孤高のプライド",
+    title: "天皇からの養子を拒み続けた「貞常流」の自負",
+    text: "他の世襲親王家が天皇の王子を養子に迎えて『血のリフレッシュ』を行ったのに対し、伏見宮家は養子を入らず、独自の血筋を守り抜きました。<br><br>この「天皇家と一定の距離を保った孤高の歴史」をどう分析しますか？",
+    responses: {
+      rock: `<span class='highlight-gold'>✊【解析：純粋な血統の維持を評価】</span><br>養子によるリフレッシュに頼らず、貞常親王以来の血筋を数百年守り抜いたことこそ、伏見宮家が『別格』である証拠。天皇家とは異なる独自のネットワークを維持し続けた強い自負こそが、現代の復帰議論においても強い正当性の根拠になり得るという立場。`,
+      scissors: `<span class='highlight-gold'>✌️【解析：特権意識の背景を静観】</span><br>他の宮家とは異なる『自分たちは別格だ』という強い特権意識を持っていた歴史的背景は面白い。ただし、その独自性ゆえに、江戸時代を通じて現職の天皇家との血縁的距離がどんどん離れていってしまった事実も同時に注視すべきという立場。`,
+      paper: `<span class='highlight-gold'>✋【解析：分家としての性質の薄さを指摘】</span><br>リフレッシュを行わなかった結果、天皇家とは『数百年前の共通の祖先を持つ遠い親戚』という、ある種独立した家系のようになってしまった。これは『天皇家の分家』というより独立性が高すぎるため、現代の皇室にスムーズに還流させるには馴染まないという立場。`
+    },
+    note: "養子を入れるリフレッシュを行わなかったプライドが、現代では『距離の遠さ』となって表れています。"
+  },
+  {
+    q: "第三章",
+    label: "巨大な樹木から分かれた11の枝",
+    title: "戦後に皇籍離脱した旧宮家と伏見宮家の結びつき",
+    text: "戦後に皇籍を離脱した11の旧宮家（久邇宮、東久邇宮など）は、すべて伏見宮家から分かれた家系です。つまり現代の議論は『伏見宮家の血統をどう扱うか』と同義です。<br><br>この11の宮家の源流としての重要性をどう捉えますか？",
+    responses: {
+      rock: `<span class='highlight-gold'>✊【解析：伏見宮系皇族のネットワークを肯定】</span><br>11の旧宮家すべてが『貞常流』という一つの巨大な樹木の枝。明治維新以降も軍事や政治で国を支えた強固な結びつきがあり、男系（父方）で天皇の血を引く血統がこれだけ豊富に残されている事実を、皇位継承の安定化に活かさない手はないという立場。`,
+      scissors: `<span class='highlight-gold'>✌️【解析：宮家ごとの違いを慎重に吟味】</span><br>すべてが伏見宮家の流れを汲んでいるからといって、11の旧宮家を一括りに扱うべきではない。男系の遠さは共通していても、女系を通じて明治・昭和の血を濃く引く東久邇宮家のように、個別の血縁関係や現在の意思を静観し、個別に精査すべきという立場。`,
+      paper: `<span class='highlight-gold'>✋【解析：歴史的背景を踏まえても復帰に慎重】</span><br>伏見宮家の歴史や自負は理解できるが、現在の皇室（後光厳天皇の系統）との血縁は数百年前まで遡る。複雑な中世史を紐解けば紐解くほど、独自の家系としての独立性が際立ち、現代の立憲君主制の皇室に組み込むにはハードルが高すぎるという立場。`
+    },
+    note: "旧宮家の根幹にある『伏見宮家』という樹木をどう評価するか。知恵の記憶装置が試されます。"
+  }
+];
+
+let index=-1;
+let currentPhase="intro";
+let isMuted=false;
+let choices=[null,null,null];
+let tappedOptionsInCurrentPage=new Set();
+let totalUniqueViews=0;
+let isAnimating=false;
+
+const emojis={ rock:"🪴", scissors:"🌴", paper:"🌲" };
+
+function changeFontSize(val){
+  document.documentElement.style.setProperty("--base-size",val+"px");
+  const percent=Math.round((val/16)*100);
+  document.getElementById("sizeNum").innerText=percent+"%";
+}
+
+function toggleMute(){
+  isMuted=!isMuted;
+  document.getElementById("mute-btn").innerText=isMuted ? "🔇 消音中" : "🔊 音あり";
+  if(isMuted && "speechSynthesis" in window) speechSynthesis.cancel();
+}
+
+function cleanTextForSpeech(html){
+  return html
+    .replace(/<br\s*\/?>/gi,"。")
+    .replace(/<[^>]*>/g,"")
+    .replace(/&nbsp;/g," ")
+    .replace(/【|】|🪴|🌴|🌲|✨|🎉/g,"")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+function speakText(html){
+  if(isMuted) return;
+  if(!("speechSynthesis" in window)) return;
+  const text=cleanTextForSpeech(html);
+  if(!text) return;
+
+  speechSynthesis.cancel();
+  const utter=new SpeechSynthesisUtterance(text);
+  utter.lang="ja-JP"; utter.rate=.92; utter.pitch=1.0; utter.volume=1.0;
+  speechSynthesis.speak(utter);
+}
+
+function nextPage(){
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+
+  if(currentPhase==="intro"){
+    index=0; currentPhase="question";
+    renderQuestionPage();
+    return;
+  }
+
+  if(currentPhase==="answer"){
+    totalUniqueViews+=tappedOptionsInCurrentPage.size;
+    tappedOptionsInCurrentPage.clear();
+
+    if(index>=pages.length-1){
+      currentPhase="ending"; showEnding();
+    }else{
+      index++; currentPhase="question";
+      renderQuestionPage();
+    }
+  }
+}
+
+function renderQuestionPage(){
+  const p=pages[index];
+  document.body.classList.remove("safe-mode");
+  document.getElementById("container").className="container";
+  document.getElementById("mainTitle").innerText="分析セッション：実行中";
+  document.getElementById("progress").innerText="進捗 / "+p.q;
+
+  const card=document.getElementById("card");
+  card.className="card";
+
+  document.getElementById("label").innerText=p.label;
+  document.getElementById("title").innerHTML=p.title;
+  document.getElementById("text").innerHTML=p.text;
+
+  // ⭕️ 連動ギミック：起動ボタンが押された瞬間に、3択エリアがパッと表示される
+  document.getElementById("jankenArea").style.display="block";
+  document.getElementById("jankenArea").className="janken-area";
+  document.getElementById("screenMsg").className="screen-msg";
+  document.getElementById("screenMsg").innerText="検証スタンス（🪴・🌴・🌲）を選択してください。";
+  document.getElementById("jankenButtons").style.display="flex";
+  document.querySelectorAll(".janken-btn").forEach(btn=>btn.classList.remove("selected"));
+
+  document.getElementById("note").innerHTML=p.note;
+  document.getElementById("backBtn").style.display="none";
+  document.getElementById("mainBtn").style.display="none"; // ⭕️ 下の赤いボタンを消す
+}
+
+function selectHand(userHand){
+  if(isAnimating) return;
+  isAnimating=true;
+  tappedOptionsInCurrentPage.add(userHand);
+  choices[index]=userHand;
+
+  document.querySelectorAll(".janken-btn").forEach(btn=>btn.classList.remove("selected"));
+  document.getElementById("btn-"+userHand).classList.add("selected");
+
+  const overlay=document.getElementById("dramaticOverlay");
+  const backupEmoji=document.getElementById("dramaticBackupEmoji");
+  const overlayImg=document.getElementById("dramaticImg");
+
+  backupEmoji.innerText=emojis[userHand];
+  overlayImg.onerror=function(){ overlayImg.style.display="none"; };
+  overlayImg.onload=function(){ overlayImg.style.display="block"; };
+  overlayImg.src="char_"+userHand+".png";
+
+  const oldBox=document.querySelector(".dramatic-image-box");
+  const newBox=oldBox.cloneNode(true);
+  oldBox.parentNode.replaceChild(newBox,oldBox);
+
+  overlay.classList.add("active");
+
+  setTimeout(()=>{
+    document.getElementById("dramaticOverlay").classList.remove("active");
+    currentPhase="answer"; isAnimating=false;
+    renderAnswerPage();
+  },5000);
+}
+
+function renderAnswerPage(){
+  const p=pages[index]; const currentHand=choices[index];
+  document.body.classList.add("safe-mode");
+  document.getElementById("container").className="container safe";
+  document.getElementById("mainTitle").innerText="分析完了";
+
+  const card=document.getElementById("card"); card.className="card safe";
+  document.getElementById("label").innerText="LOG REPORT - "+p.q;
+  document.getElementById("title").innerText=p.title;
+
+  const textContainer=document.getElementById("text");
+  textContainer.innerHTML='<div class="safeBox" id="typingBox"></div>';
+
+  const rawHtml=p.responses[currentHand];
+  const typingBox=document.getElementById("typingBox");
+
+  speakText(rawHtml);
+
+  let i=0; let currentString="";
+  function typeEffect(){
+    if(i<rawHtml.length){
+      if(rawHtml[i]==="<"){
+        const closingBracket=rawHtml.indexOf(">",i);
+        if(closingBracket!==-1){ currentString+=rawHtml.substring(i,closingBracket+1); i=closingBracket+1; }
+        else{ currentString+=rawHtml[i]; i++; }
+      }else{ currentString+=rawHtml[i]; i++; }
+      typingBox.innerHTML=currentString;
+      setTimeout(typeEffect,15);
+    }
+  }
+  typeEffect();
+
+  document.getElementById("jankenArea").style.display="none";
+  document.getElementById("note").innerHTML="別の選択肢を試す場合は『再検証』を押してください。";
+
+  const mainBtn=document.getElementById("mainBtn");
+  mainBtn.style.background="linear-gradient(#00ffaa,#00aa55)";
+  mainBtn.style.color="#001a08";
+
+  const currentViews=totalUniqueViews+tappedOptionsInCurrentPage.size;
+  const maxViews=pages.length*3;
+  const textAddon=currentViews>=maxViews ? "（全回収完了！）" : "（現在 "+currentViews+"/"+maxViews+" を探索）";
+
+  mainBtn.innerText=index>=pages.length-1 ? "最終カルテを発行する "+textAddon : "このデータを確定して次へ ➔";
+  mainBtn.style.display="block";
+  document.getElementById("backBtn").style.display="block";
+}
+
+function backToQuestion(){
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  currentPhase="question"; renderQuestionPage();
+}
+
+function showEnding(){
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  document.body.classList.add("safe-mode");
+  document.getElementById("container").className="container safe";
+  document.getElementById("mainTitle").innerText="プロファイル完了";
+  document.getElementById("progress").innerText="最終判定";
+
+  const card=document.getElementById("card"); card.className="card safe";
+  document.getElementById("label").innerText="FINAL EVALUATION";
+  document.getElementById("title").innerHTML="あなたの歴史探究カルテ";
+
+  const searchScore=totalUniqueViews; const maxViews=pages.length*3;
+  let titleName=""; let titleDesc="";
+
+  if(searchScore>=maxViews){
+    titleName="【超弩級・全選択肢回収者】";
+    titleDesc="伏見宮家から派生した歴史の伏流をすべて見届けた、圧倒的な探究心の持ち主です。";
+  }else if(searchScore>=4){
+    titleName="【歴史の伏流アナリスト】";
+    titleDesc="独自の血統やスペアの実績など、いくつかの重要な分岐をバランスよく考察しました。";
+  }else{
+    titleName="【直感のインテリジェンス】";
+    titleDesc="迷わず直線ルートで伏見宮家の本質を駆け抜けました。別の枝道にも面白い発見があります。";
+  }
+
+  const finalHtml=
+    "データ探索度：<span class='highlight-gold'>"+searchScore+" / "+maxViews+"</span><br><br>"+
+    "授与されたこじつけ称号：<br>"+
+    "<span class='highlight-gold' style='font-size:21px;display:block;text-align:center;margin:12px 0;'>"+titleName+"</span>"+
+    titleDesc+"<br><br>※すべての選択肢を探索してから終わると、最高称号が解放されます。";
+
+  document.getElementById("text").innerHTML=finalHtml;
+  speakText(titleName+"。"+titleDesc);
+
+  document.getElementById("jankenArea").style.display="block";
+  document.getElementById("jankenArea").className="janken-area safe";
+  document.getElementById("jankenButtons").style.display="none";
+
+  const screenMsg=document.getElementById("screenMsg");
+  screenMsg.className="screen-msg safe"; screenMsg.innerHTML="✨ カルテが保存されました。";
+  document.getElementById("note").innerHTML="お疲れ様でした。";
+  document.getElementById("backBtn").style.display="none";
+
+  const mainBtn=document.getElementById("mainBtn");
+  mainBtn.style.background="linear-gradient(#00ffaa,#00aa55)"; mainBtn.style.color="#001a08";
+  mainBtn.innerText="シミュレーターを再起動"; mainBtn.style.display="block";
+  mainBtn.onclick=()=>location.reload();
+}
+</script>
+</body>
+</html>
